@@ -1,0 +1,18 @@
+const { Pool, types } = require('pg');
+
+
+
+types.setTypeParser(1082, (valor) => valor);
+
+
+/* Conexion de base de datos */
+
+const pool = new Pool({
+    host: process.env.DB_HOST,
+    port: process.env.DB_PORT,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+});
+
+module.exports = pool;
