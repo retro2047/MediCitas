@@ -20,6 +20,16 @@ app.get('/especialidades', async (req, res) => {
     const { rows } = await pool.query('SELECT id, nombre FROM especialidades ORDER BY nombre');
     res.json(rows);
 });
+// Avisos vigentes para la pantalla de Inicio
+app.get('/avisos', async (req, res) => {
+    const { rows } = await pool.query(
+        `SELECT id, titulo, descripcion, etiqueta, imagen_url, vigente_hasta
+        FROM avisos
+        WHERE vigente_hasta IS NULL OR vigente_hasta >= CURRENT_DATE
+        ORDER BY created_at DESC`
+    );
+    res.json(rows);
+});
 
 app.use('/auth', authRoutes);
 app.use('/medicos', medicosRoutes);
