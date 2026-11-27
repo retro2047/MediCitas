@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Etiqueta } from './Etiqueta';
 import { colores } from '../constantes/colores';
@@ -6,8 +6,9 @@ import { fechaSimple } from '../utilidades/fechas';
 
 const ICONO = { consulta: 'heart', receta: 'file-text', resultado: 'activity' };
 
-// Tarjeta de un registro del historial (consulta, receta o resultado)
-export function TarjetaRegistro({ registro, mostrarPaciente = false }) {
+// Tarjeta de un registro del historial (consulta, receta o resultado).
+// Si recibe onEditar, muestra la píldora "Editar Nota" (solo la usa el médico).
+export function TarjetaRegistro({ registro, mostrarPaciente = false, onEditar }) {
     return (
         <View style={estilos.tarjeta}>
             <View style={estilos.fila}>
@@ -27,6 +28,11 @@ export function TarjetaRegistro({ registro, mostrarPaciente = false }) {
             </View>
 
             <View style={estilos.etiquetas}>
+                {onEditar ? (
+                    <Pressable onPress={onEditar} hitSlop={6} style={estilos.editar}>
+                        <Text style={estilos.textoEditar}>Editar Nota</Text>
+                    </Pressable>
+                ) : null}
                 {registro.resultado ? <Etiqueta texto={registro.resultado} /> : null}
                 {registro.medico ? <Etiqueta texto={registro.medico} color={colores.blanco} /> : null}
                 {registro.origen ? <Etiqueta texto={registro.origen} color={colores.blanco} /> : null}
@@ -61,4 +67,13 @@ const estilos = StyleSheet.create({
     fecha: { fontSize: 10, color: colores.textoSuave },
     descripcion: { fontSize: 12, color: colores.textoSuave, marginTop: 2 },
     etiquetas: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+    editar: {
+        backgroundColor: colores.verdeClaro,
+        borderWidth: 1.2,
+        borderColor: colores.borde,
+        borderRadius: 12,
+        paddingHorizontal: 8,
+        paddingVertical: 1,
+    },
+    textoEditar: { fontSize: 10, fontWeight: 'bold', color: colores.texto },
 });

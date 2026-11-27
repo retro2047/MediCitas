@@ -2,7 +2,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Etiqueta } from './Etiqueta';
 import { colores } from '../constantes/colores';
-import { fechaHoraCorta } from '../utilidades/fechas';
+import { fechaHoraCorta, horaCorta } from '../utilidades/fechas';
 
 const COLOR_ESTADO = {
     confirmada: colores.verdeClaro,
@@ -22,6 +22,9 @@ const NOMBRE_ESTADO = {
 export function TarjetaCita({ cita, vista = 'paciente', seleccionada = false, onPress }) {
     const titulo = vista === 'paciente' ? cita.medico : cita.paciente;
 
+    // El paciente ve la especialidad; el médico (que siempre es la misma) ve la hora de la consulta
+    const etiqueta = vista === 'paciente' ? cita.especialidad : `Consulta — ${horaCorta(cita.fecha_hora)}`;
+
     return (
         <Pressable
             onPress={onPress}
@@ -29,7 +32,7 @@ export function TarjetaCita({ cita, vista = 'paciente', seleccionada = false, on
             style={[estilos.tarjeta, seleccionada && estilos.seleccionada]}
         >
             <View style={estilos.fila}>
-                <Etiqueta texto={cita.especialidad} />
+                <Etiqueta texto={etiqueta} />
                 <Etiqueta texto={NOMBRE_ESTADO[cita.estado]} color={COLOR_ESTADO[cita.estado]} />
             </View>
 

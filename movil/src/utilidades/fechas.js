@@ -22,6 +22,11 @@ export function fechaHoraCorta(iso) {
     return `${DIAS[f.getDay()]}. ${f.getDate()} ${MESES[f.getMonth()]}, ${hora12(f)}`;
 }
 
+// "2026-11-16T15:00:00.000Z" → "09:00 a.m." (solo la hora)
+export function horaCorta(iso) {
+    return hora12(new Date(iso));
+}
+
 // "2026-11-11" (columna DATE) → "11 Nov 2026"
 export function fechaSimple(texto) {
     const [anio, mes, dia] = texto.slice(0, 10).split('-');
