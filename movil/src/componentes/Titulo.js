@@ -1,14 +1,16 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 
 // Título de sección ("PRÓXIMAS CITAS") con enlace opcional a la derecha ("Ver todas")
 export function Titulo({ texto, enlace, onEnlace }) {
+    const { colores } = useTema();
+
     return (
         <View style={estilos.fila}>
-            <Text style={estilos.texto}>{texto}</Text>
+            <Text style={[estilos.texto, { color: colores.textoSuave }]}>{texto}</Text>
             {enlace ? (
                 <Pressable onPress={onEnlace} hitSlop={8}>
-                    <Text style={estilos.enlace}>{enlace}</Text>
+                    <Text style={[estilos.enlace, { color: colores.texto }]}>{enlace}</Text>
                 </Pressable>
             ) : null}
         </View>
@@ -23,6 +25,6 @@ const estilos = StyleSheet.create({
         marginTop: 18,
         marginBottom: 8,
     },
-    texto: { fontSize: 12, fontWeight: 'bold', color: colores.textoSuave },
-    enlace: { fontSize: 11, fontWeight: 'bold', color: colores.texto },
+    texto: { fontSize: 12, fontWeight: 'bold' },
+    enlace: { fontSize: 11, fontWeight: 'bold' },
 });

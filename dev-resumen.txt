@@ -1,0 +1,23 @@
+ .github/workflows/build-apk-dev.yml    |  69 ++++++++++++
+ backend/.env.example                   |   8 ++
+ backend/src/routes/citas.js            |  33 +++++-
+ movil/.env.example                     |   2 +
+ movil/app.json                         |  30 +++---
+ movil/src/app/_layout.js               |  53 ++++-----
+ movil/src/app/medico/(tabs)/_layout.js |  11 +-
+ movil/src/app/paciente/_layout.js      |  10 +-
+ movil/src/app/paciente/index.js        |   4 +-
+ movil/src/bd/dao/AvisoDAO.js           |  31 ++++++
+ movil/src/bd/dao/CitaDAO.js            |  47 ++++++++
+ movil/src/bd/dao/ColaSyncDAO.js        |  48 +++++++++
+ movil/src/bd/dao/RegistroDAO.js        |  60 +++++++++++
+ movil/src/bd/sqlite.js                 |  69 ++++++++++++
+ movil/src/componentes/Boton.js         |  59 +++++-----
+ movil/src/componentes/Campo.js         |  72 +++++--------
+ movil/src/componentes/Pantalla.js      |  60 ++++++++---
+ movil/src/componentes/VistaPerfil.js   |  54 ++++++++--
+ movil/src/constantes/colores.js        |  50 +++++++--
+ movil/src/contexto/sesion.js           | 192 ++++++++++++++++++++++-----------
+ movil/src/contexto/tema.js             |  39 +++++++
+ movil/src/servicios/sincronizacion.js  | 118 ++++++++++++++++++++
+ 22 files changed, 885 insertions(+), 234 deletions(-)

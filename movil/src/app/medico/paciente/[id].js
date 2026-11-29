@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSesion } from '@/contexto/sesion';
+import { useTema } from '@/contexto/tema';
 import { useCarga } from '@/hooks/useCarga';
 import { PasoAgendar } from '@/componentes/PasoAgendar';
 import { Filtros, FILTROS_HISTORIAL } from '@/componentes/Filtros';
@@ -9,13 +10,13 @@ import { Titulo } from '@/componentes/Titulo';
 import { TarjetaRegistro } from '@/componentes/TarjetaRegistro';
 import { Boton } from '@/componentes/Boton';
 import { Estado } from '@/componentes/Estado';
-import { colores } from '@/constantes/colores';
 import { abrirEditarNota } from '@/utilidades/navegacion';
 
 // Expediente de UN paciente. El [id] del nombre del archivo es el id del paciente en la ruta.
 export default function ExpedientePaciente() {
     const { id, nombre, dui } = useLocalSearchParams();
     const { sesion, pedirConSesion } = useSesion();
+    const { colores } = useTema();
     const [tipo, setTipo] = useState('');
 
     const { datos, cargando, error } = useCarga(
@@ -34,7 +35,7 @@ export default function ExpedientePaciente() {
 
     return (
         <PasoAgendar titulo={nombre} pie={pie}>
-            <Text style={estilos.dui}>DUI: {dui}</Text>
+            <Text style={[estilos.dui, { color: colores.textoSuave }]}>DUI: {dui}</Text>
             <Filtros opciones={FILTROS_HISTORIAL} valor={tipo} onCambiar={setTipo} />
 
             <Titulo texto="EXPEDIENTE" enlace="Volver" onEnlace={() => router.back()} />
@@ -57,5 +58,5 @@ export default function ExpedientePaciente() {
 }
 
 const estilos = StyleSheet.create({
-    dui: { color: colores.textoSuave, marginTop: -10, marginBottom: 12 },
+    dui: { marginBottom: 12 },
 });
