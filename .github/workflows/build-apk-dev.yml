@@ -1,0 +1,69 @@
+name: Build APK (dev)
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - 'movil/**'
+      - '.github/workflows/build-apk-dev.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android-apk:
+    name: Generar APK Android (MediCitas)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: movil
+
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: movil/package-lock.json
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Configurar caché de Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Instalar dependencias de Expo y módulos offline
+        run: |
+          npm install
+          npx expo install expo-sqlite @react-native-community/netinfo
+
+      - name: Generar proyecto nativo Android (Expo Prebuild)
+        env:
+          EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL }}
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Compilar APK Release
+        working-directory: movil/android
+        env:
+          EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL }}
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a,armeabi-v7a
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Subir APK como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: MediCitas-dev-apk
+          path: movil/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
