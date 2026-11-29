@@ -2,6 +2,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useSesion } from '../../contexto/sesion';
+import { useTema } from '../../contexto/tema';
 import { useCarga } from '../../hooks/useCarga';
 import { pedir } from '../../servicios/api';
 import { Pantalla } from '../../componentes/Pantalla';
@@ -10,7 +11,6 @@ import { TarjetaCita } from '../../componentes/TarjetaCita';
 import { TarjetaRegistro } from '../../componentes/TarjetaRegistro';
 import { TarjetaAviso } from '../../componentes/TarjetaAviso';
 import { Estado } from '../../componentes/Estado';
-import { colores } from '../../constantes/colores';
 
 const SERVICIOS = [
     { texto: 'Citas', icono: 'calendar', ruta: '/paciente/citas' },
@@ -21,6 +21,7 @@ const SERVICIOS = [
 
 export default function InicioPaciente() {
     const { pedirConSesion } = useSesion();
+    const { colores } = useTema();
 
     // Las tres secciones se piden a la vez (Promise.all) para que cargue más rápido
     const { datos, cargando, error } = useCarga(async () => {
@@ -38,10 +39,15 @@ export default function InicioPaciente() {
             <View style={estilos.servicios}>
                 {SERVICIOS.map((s) => (
                     <Pressable key={s.texto} style={estilos.servicio} onPress={() => router.navigate(s.ruta)}>
-                        <View style={estilos.iconoServicio}>
+                        <View
+                            style={[
+                                estilos.iconoServicio,
+                                { borderColor: colores.borde, backgroundColor: colores.superficie },
+                            ]}
+                        >
                             <Feather name={s.icono} size={20} color={colores.texto} />
                         </View>
-                        <Text style={estilos.textoServicio}>{s.texto}</Text>
+                        <Text style={[estilos.textoServicio, { color: colores.texto }]}>{s.texto}</Text>
                     </Pressable>
                 ))}
             </View>
@@ -72,11 +78,9 @@ const estilos = StyleSheet.create({
         width: 44,
         height: 44,
         borderWidth: 2,
-        borderColor: colores.borde,
         borderRadius: 10,
-        backgroundColor: colores.blanco,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    textoServicio: { fontSize: 11, fontWeight: 'bold', color: colores.texto, marginTop: 4 },
+    textoServicio: { fontSize: 11, fontWeight: 'bold', marginTop: 4 },
 });
