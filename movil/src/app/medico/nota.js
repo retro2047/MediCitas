@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import {useMemo,  useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -7,7 +7,7 @@ import { useSesion } from '@/contexto/sesion';
 import { Filtros } from '@/componentes/Filtros';
 import { Campo } from '@/componentes/Campo';
 import { Boton } from '@/componentes/Boton';
-import { colores } from '@/constantes/colores';
+import { useTema } from '@/contexto/tema';
 
 const TIPOS = [
     { valor: 'consulta', texto: 'Consulta' },
@@ -22,7 +22,8 @@ export default function Nota() {
     const editando = Boolean(notaId);
     const { pedirConSesion } = useSesion();
     const insets = useSafeAreaInsets();
-
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
     // Al editar, los campos empiezan con lo que ya tenía la nota
     const [tipo, setTipo] = useState(params.tipo || 'consulta');
     const [titulo, setTitulo] = useState(params.titulo || '');
@@ -115,7 +116,7 @@ export default function Nota() {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     fondo: { flex: 1, backgroundColor: colores.fondo },
     contenido: { paddingHorizontal: 16 },
     titulo: { fontSize: 24, fontWeight: 'bold', color: colores.texto },
