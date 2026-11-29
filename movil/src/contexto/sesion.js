@@ -1,73 +1,146 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { pedir } from '../servicios/api';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { guardar, leer, borrar } from '../servicios/almacen';
+import { pedir } from '../servicios/api';
+import { pedirConOffline, sincronizarCola } from '../servicios/sincronizacion';
+import { ColaSyncDAO } from '../bd/dao/ColaSyncDAO';
+import { CitaDAO } from '../bd/dao/CitaDAO';
+import { RegistroDAO } from '../bd/dao/RegistroDAO';
+
+const CLAVE = 'sesion';
+const CLAVE_PERFIL = 'perfil_cache';
 
 const SesionContext = createContext(null);
-const CLAVE = 'sesion';
 
 export function SesionProvider({ children }) {
-    const [sesion, setSesion] = useState(null);
-    const [perfil, setPerfil] = useState(null);
-    const [cargando, setCargando] = useState(true);
+  const [sesion, setSesion] = useState(null);
+  const [perfil, setPerfil] = useState(null);
+  const [cargando, setCargando] = useState(true);
+  const [enLinea, setEnLinea] = useState(true);
+  const [pendientesSync, setPendientesSync] = useState(0);
+  const [sincronizando, setSincronizando] = useState(false);
 
-    // Al abrir la app, recupera la sesión guardada (si existe)
-    useEffect(() => {
-        leer(CLAVE)
-            .then((texto) => {
-                if (texto) setSesion(JSON.parse(texto));
-            })
-            .finally(() => setCargando(false));
-    }, []);
+  const actualizarConteoCola = useCallback(async () => {
+    const n = await ColaSyncDAO.contarPendientes().catch(() => 0);
+    setPendientesSync(n);
+  }, []);
 
-    // Cada vez que cambia la sesión, trae el perfil (nombre, DUI, edad...) una sola vez
-    useEffect(() => {
-        if (!sesion) {
-            setPerfil(null);
-            return;
-        }
-        pedir('GET', '/auth/perfil', { token: sesion.token })
-            .then(setPerfil)
-            .catch(() => setPerfil(null));
-    }, [sesion]);
-
-    async function iniciarSesion(usuario, password, rolEsperado) {
-        const datos = await pedir('POST', '/auth/login', { body: { usuario, password } });
-
-        if (datos.rol !== rolEsperado) {
-            throw new Error(
-                rolEsperado === 'medico' ? 'Esta cuenta no es de médico' : 'Esta cuenta no es de paciente'
-            );
-        }
-
-        await guardar(CLAVE, JSON.stringify(datos));
-        setSesion(datos);
+  const recargarPerfil = useCallback(async (tokenParam) => {
+    const token = tokenParam || sesion?.token;
+    if (!token) { setPerfil(null); return null; }
+    try {
+      const datos = await pedir('GET', '/auth/perfil', { token });
+      setPerfil(datos);
+      setEnLinea(true);
+      await guardar(CLAVE_PERFIL, JSON.stringify(datos)).catch(() => {});
+      return datos;
+    } catch {
+      const cache = await leer(CLAVE_PERFIL).catch(() => null);
+      if (cache) {
+        const parsed = JSON.parse(cache);
+        setPerfil(parsed);
+        setEnLinea(false);
+        return parsed;
+      }
+      return null;
     }
+  }, [sesion?.token]);
 
-    // Crea la cuenta y, si sale bien, inicia sesión de una vez con los mismos datos
-    async function registrarse(rol, datos) {
-        await pedir('POST', `/auth/registro/${rol}`, { body: datos });
-        await iniciarSesion(datos.usuario, datos.password, rol);
+  const sincronizarAhora = useCallback(async () => {
+    if (!sesion?.token) return;
+    setSincronizando(true);
+    try {
+      const res = await sincronizarCola(sesion.token);
+      setPendientesSync(res.pendientes);
+      if (res.enviados > 0) setEnLinea(true);
+    } finally {
+      setSincronizando(false);
     }
+  }, [sesion?.token]);
 
-    async function cerrarSesion() {
-        await borrar(CLAVE);
-        setSesion(null);
+  useEffect(() => {
+    leer(CLAVE).then((texto) => { if (texto) setSesion(JSON.parse(texto)); }).catch(() => {}).finally(() => setCargando(false));
+    actualizarConteoCola();
+  }, [actualizarConteoCola]);
+
+  useEffect(() => {
+    if (!sesion) { setPerfil(null); return; }
+    recargarPerfil(sesion.token);
+    sincronizarAhora();
+  }, [sesion]);
+
+  useEffect(() => {
+    let cancelarNetInfo = null;
+    import('@react-native-community/netinfo')
+      .then((mod) => {
+        const NetInfo = mod.default || mod;
+        cancelarNetInfo = NetInfo.addEventListener((estado) => {
+          const conectado = Boolean(estado.isConnected && estado.isInternetReachable !== false);
+          setEnLinea(conectado);
+          if (conectado && sesion?.token) sincronizarAhora();
+        });
+      })
+      .catch(() => {});
+
+    const subApp = AppState.addEventListener('change', (estado) => {
+      if (estado === 'active' && sesion?.token) sincronizarAhora();
+    });
+
+    return () => {
+      if (cancelarNetInfo) cancelarNetInfo();
+      subApp.remove();
+    };
+  }, [sesion?.token, sincronizarAhora]);
+
+  async function iniciarSesion(usuario, password, rolEsperado) {
+    const datos = await pedir('POST', '/auth/login', { body: { usuario, password } });
+    if (rolEsperado && datos.rol !== rolEsperado) {
+      throw new Error(`Esta cuenta pertenece a un ${datos.rol}, no a un ${rolEsperado}.`);
     }
+    await guardar(CLAVE, JSON.stringify(datos));
+    setSesion(datos);
+    setEnLinea(true);
+    return datos;
+  }
 
-    // Atajo para que las pantallas no repitan el token en cada petición
-    function pedirConSesion(metodo, ruta, body) {
-        return pedir(metodo, ruta, { token: sesion?.token, body });
-    }
+  async function registrarse(rol, datos) {
+    await pedir('POST', `/auth/registro/${rol}`, { body: datos });
+    return iniciarSesion(datos.usuario, datos.password, rol);
+  }
 
-    return (
-        <SesionContext.Provider
-            value={{ sesion, perfil, cargando, iniciarSesion, registrarse, cerrarSesion, pedirConSesion }}
-        >
-            {children}
-        </SesionContext.Provider>
-    );
+  async function cerrarSesion() {
+    await borrar(CLAVE).catch(() => {});
+    await borrar(CLAVE_PERFIL).catch(() => {});
+    await CitaDAO.limpiar().catch(() => {});
+    await RegistroDAO.limpiar().catch(() => {});
+    await ColaSyncDAO.limpiar().catch(() => {});
+    setSesion(null);
+    setPerfil(null);
+    setPendientesSync(0);
+  }
+
+  async function pedirConSesion(metodo, ruta, body) {
+    const res = await pedirConOffline(metodo, ruta, {
+      token: sesion?.token,
+      body,
+      onCambioEstadoRed: setEnLinea,
+    });
+    if (metodo !== 'GET') await actualizarConteoCola();
+    return res;
+  }
+
+  return (
+    <SesionContext.Provider
+      value={{
+        sesion, perfil, cargando, enLinea, pendientesSync, sincronizando,
+        iniciarSesion, registrarse, cerrarSesion, pedirConSesion, recargarPerfil, sincronizarAhora,
+      }}
+    >
+      {children}
+    </SesionContext.Provider>
+  );
 }
 
 export function useSesion() {
-    return useContext(SesionContext);
+  return useContext(SesionContext);
 }

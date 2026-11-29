@@ -1,21 +1,50 @@
-import { ScrollView, View, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { Encabezado } from './Encabezado';
 import { colores } from '../constantes/colores';
+import { useSesion } from '../contexto/sesion';
 
-// Estructura común de las pantallas con pestañas: encabezado verde + contenido que se desliza.
-// `pie` es contenido fijo abajo (por ejemplo, los botones de Mis Citas).
 export function Pantalla({ seccion, children, pie }) {
-    return (
-        <View style={estilos.fondo}>
-            <Encabezado seccion={seccion} />
-            <ScrollView contentContainerStyle={estilos.contenido}>{children}</ScrollView>
-            {pie ? <View style={estilos.pie}>{pie}</View> : null}
-        </View>
-    );
+  const sesionCtx = useSesion();
+  const enLinea = sesionCtx?.enLinea ?? true;
+  const pendientesSync = sesionCtx?.pendientesSync ?? 0;
+  const sincronizando = sesionCtx?.sincronizando ?? false;
+  const sincronizarAhora = sesionCtx?.sincronizarAhora;
+
+  return (
+    <View style={estilos.fondo}>
+      <Encabezado seccion={seccion} />
+      {(!enLinea || pendientesSync > 0) && (
+        <Pressable onPress={() => enLinea && sincronizarAhora?.()} style={estilos.bannerOffline}>
+          <Feather name={enLinea ? 'refresh-cw' : 'wifi-off'} size={15} color="#5C4300" />
+          <Text style={estilos.bannerTexto}>
+            {!enLinea
+              ? `Sin conexión — mostrando datos guardados${pendientesSync > 0 ? ` (${pendientesSync} pendiente${pendientesSync > 1 ? 's' : ''})` : ''}`
+              : sincronizando
+              ? 'Sincronizando cambios pendientes...'
+              : `${pendientesSync} cambio${pendientesSync > 1 ? 's' : ''} por sincronizar — toca aquí`}
+          </Text>
+        </Pressable>
+      )}
+      <ScrollView contentContainerStyle={estilos.contenido}>{children}</ScrollView>
+      {pie ? <View style={estilos.pie}>{pie}</View> : null}
+    </View>
+  );
 }
 
 const estilos = StyleSheet.create({
-    fondo: { flex: 1, backgroundColor: colores.fondo },
-    contenido: { padding: 16, paddingBottom: 24 },
-    pie: { paddingHorizontal: 16, paddingVertical: 10, gap: 10 },
+  fondo: { flex: 1, backgroundColor: colores.fondo },
+  contenido: { padding: 16, paddingBottom: 24 },
+  pie: { paddingHorizontal: 16, paddingVertical: 10, gap: 10 },
+  bannerOffline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    backgroundColor: '#FFF3CD',
+    borderBottomWidth: 1.5,
+    borderBottomColor: '#B8860B',
+  },
+  bannerTexto: { fontSize: 12, fontWeight: '600', color: '#5C4300', flex: 1 },
 });
