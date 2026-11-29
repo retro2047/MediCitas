@@ -1,8 +1,10 @@
 import { View, Text, StyleSheet } from 'react-native';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 
 // Una fila del perfil: "Correo: carlos@mail.com". Si no hay valor, muestra una raya.
 export function Dato({ etiqueta, valor }) {
+  const { colores } = useTema();
+  const estilos = crearEstilos(colores);
     return (
         <View style={estilos.dato}>
             <Text style={estilos.texto}>
@@ -13,7 +15,7 @@ export function Dato({ etiqueta, valor }) {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     dato: {
         backgroundColor: colores.blanco,
         borderWidth: 2,
