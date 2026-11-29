@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { View, Text, Alert, StyleSheet } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSesion } from '@/contexto/sesion';
@@ -8,11 +8,13 @@ import { Titulo } from '@/componentes/Titulo';
 import { TarjetaCita } from '@/componentes/TarjetaCita';
 import { Boton } from '@/componentes/Boton';
 import { Estado } from '@/componentes/Estado';
-import { colores } from '@/constantes/colores';
+import { useTema } from '../../contexto/tema';
 import { fechaHoraLarga } from '@/utilidades/fechas';
 
 // "Ver todas": la agenda completa del médico, con Confirmar, Cancelar y Ver expediente
 export default function AgendaMedico() {
+  const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
     const { pedirConSesion } = useSesion();
     const [seleccionada, setSeleccionada] = useState(null);
     const [aviso, setAviso] = useState('');
@@ -132,7 +134,7 @@ export default function AgendaMedico() {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     fila: { flexDirection: 'row', gap: 10 },
     mitad: { flex: 1 },
     aviso: { color: colores.textoSuave, textAlign: 'center' },
