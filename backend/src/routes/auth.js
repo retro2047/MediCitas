@@ -202,5 +202,55 @@ router.get('/perfil', verificarToken, async (req, res) => {
     }
     res.json({ rol, ...rows[0] });
 });
+router.patch('/correo', verificarToken, async (req, res) => {
+  const correo = (req.body.correo || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+    return res.status(400).json({ error: 'Ingresa un correo electrónico válido' });
+  }
+  try {
+    await pool.query('UPDATE usuarios SET correo = $1 WHERE id = $2', [correo, req.usuario.sub]);
+    res.json({ mensaje: 'Correo actualizado correctamente', correo });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ error: 'Ese correo electrónico ya está registrado en otra cuenta' });
+    }
+    throw err;
+  }
+});
+
+router.patch('/password', verificarToken, async (req, res) => {
+  const { passwordActual, passwordNueva } = req.body;
+  if (!passwordActual || !passwordNueva) {
+    return res.status(400).json({ error: 'Debes ingresar la contraseña actual y la nueva' });
+  }
+  if (passwordNueva.length < 8) {
+    return res.status(400).json({ error: 'La nueva contraseña debe tener al menos 8 caracteres' });
+  }
+  const { rows } = await pool.query('SELECT password_hash FROM usuarios WHERE id = $1', [req.usuario.sub]);
+  if (rows.length === 0) {
+    return res.status(404).json({ error: 'Usuario no encontrado' });
+  }
+  const coincide = await bcrypt.compare(passwordActual, rows[0].password_hash);
+  if (!coincide) {
+    return res.status(401).json({ error: 'La contraseña actual es incorrecta' });
+  }
+  const hash = await bcrypt.hash(passwordNueva, 10);
+  await pool.query('UPDATE usuarios SET password_hash = $1 WHERE id = $2', [hash, req.usuario.sub]);
+  res.json({ mensaje: 'Contraseña actualizada correctamente' });
+});
+
+router.patch('/telefono', verificarToken, async (req, res) => {
+  const { sub, rol } = req.usuario;
+  if (rol !== 'paciente') {
+    return res.status(403).json({ error: 'Solo los pacientes pueden actualizar su teléfono aquí' });
+  }
+  const telefono = (req.body.telefono || '').trim();
+  if (telefono.length < 8 || telefono.length > 15) {
+    return res.status(400).json({ error: 'El teléfono debe tener entre 8 y 15 caracteres' });
+  }
+  await pool.query('UPDATE pacientes SET telefono = $1 WHERE usuario_id = $2', [telefono, sub]);
+  res.json({ mensaje: 'Teléfono actualizado correctamente', telefono });
+});
+
 
 module.exports = router;
