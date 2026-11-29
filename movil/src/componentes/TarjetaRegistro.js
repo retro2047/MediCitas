@@ -1,7 +1,8 @@
+import { useMemo } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Etiqueta } from './Etiqueta';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 import { fechaSimple } from '../utilidades/fechas';
 
 const ICONO = { consulta: 'heart', receta: 'file-text', resultado: 'activity' };
@@ -9,6 +10,9 @@ const ICONO = { consulta: 'heart', receta: 'file-text', resultado: 'activity' };
 // Tarjeta de un registro del historial (consulta, receta o resultado).
 // Si recibe onEditar, muestra la píldora "Editar Nota" (solo la usa el médico).
 export function TarjetaRegistro({ registro, mostrarPaciente = false, onEditar }) {
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
+
     return (
         <View style={estilos.tarjeta}>
             <View style={estilos.fila}>
@@ -41,7 +45,7 @@ export function TarjetaRegistro({ registro, mostrarPaciente = false, onEditar })
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     tarjeta: {
         backgroundColor: colores.blanco,
         borderWidth: 2,
