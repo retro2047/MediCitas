@@ -59,9 +59,16 @@ export function SesionProvider({ children }) {
         return pedir(metodo, ruta, { token: sesion?.token, body });
     }
 
+  async function recargarPerfil() {
+    if (!sesion?.token) return null;
+    const datos = await pedir('GET', '/auth/perfil', { token: sesion.token });
+    setPerfil(datos);
+    return datos;
+  }
+    
     return (
         <SesionContext.Provider
-            value={{ sesion, perfil, cargando, iniciarSesion, registrarse, cerrarSesion, pedirConSesion }}
+            value={{ sesion, perfil, cargando, iniciarSesion, registrarse, cerrarSesion, pedirConSesion, recargarPerfil }}
         >
             {children}
         </SesionContext.Provider>
