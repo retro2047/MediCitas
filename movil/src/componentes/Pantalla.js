@@ -1,7 +1,7 @@
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Encabezado } from './Encabezado';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 import { useSesion } from '../contexto/sesion';
 
 export function Pantalla({ seccion, children, pie }) {
@@ -10,14 +10,15 @@ export function Pantalla({ seccion, children, pie }) {
   const pendientesSync = sesionCtx?.pendientesSync ?? 0;
   const sincronizando = sesionCtx?.sincronizando ?? false;
   const sincronizarAhora = sesionCtx?.sincronizarAhora;
-
+  const { colores } = useTema();
+  
   return (
-    <View style={estilos.fondo}>
+    <View style={[estilos.fondo, { backgroundColor: colores.fondo }]}>
       <Encabezado seccion={seccion} />
       {(!enLinea || pendientesSync > 0) && (
-        <Pressable onPress={() => enLinea && sincronizarAhora?.()} style={estilos.bannerOffline}>
-          <Feather name={enLinea ? 'refresh-cw' : 'wifi-off'} size={15} color="#5C4300" />
-          <Text style={estilos.bannerTexto}>
+        <Pressable onPress={() => enLinea && sincronizarAhora?.()} style={[estilos.bannerOffline, { backgroundColor: colores.avisoOfflineFondo, borderBottomColor: colores.avisoOfflineBorde }]}>
+          <Feather name={enLinea ? 'refresh-cw' : 'wifi-off'} size={15} color={colores.avisoOfflineTexto} />
+          <Text style={[estilos.bannerTexto, { color: colores.avisoOfflineTexto }]}>
             {!enLinea
               ? `Sin conexión — mostrando datos guardados${pendientesSync > 0 ? ` (${pendientesSync} pendiente${pendientesSync > 1 ? 's' : ''})` : ''}`
               : sincronizando
@@ -33,7 +34,7 @@ export function Pantalla({ seccion, children, pie }) {
 }
 
 const estilos = StyleSheet.create({
-  fondo: { flex: 1, backgroundColor: colores.fondo },
+  fondo: { flex: 1 },
   contenido: { padding: 16, paddingBottom: 24 },
   pie: { paddingHorizontal: 16, paddingVertical: 10, gap: 10 },
   bannerOffline: {
