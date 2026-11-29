@@ -1,41 +1,42 @@
 import { Stack } from 'expo-router';
-import { KeyboardProvider } from 'react-native-keyboard-controller'; // ← NUEVO
+import { StatusBar } from 'expo-status-bar';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SesionProvider, useSesion } from '../contexto/sesion';
+import { TemaProvider, useTema } from '../contexto/tema';
 
 function Navegacion() {
   const { sesion, cargando } = useSesion();
-
-  // Mientras se lee la sesión guardada, no mostramos nada
+  const { esOscuro } = useTema();
   if (cargando) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      {/* Sin sesión: selector de rol, login y registro */}
-      <Stack.Protected guard={!sesion}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="login" />
-        <Stack.Screen name="registro" />
-      </Stack.Protected>
-
-      {/* Solo pacientes */}
-      <Stack.Protected guard={sesion?.rol === 'paciente'}>
-        <Stack.Screen name="paciente" />
-      </Stack.Protected>
-
-      {/* Solo médicos */}
-      <Stack.Protected guard={sesion?.rol === 'medico'}>
-        <Stack.Screen name="medico" />
-      </Stack.Protected>
-    </Stack>
+    <>
+      <StatusBar style={esOscuro ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={!sesion}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="login" />
+          <Stack.Screen name="registro" />
+        </Stack.Protected>
+        <Stack.Protected guard={sesion?.rol === 'paciente'}>
+          <Stack.Screen name="paciente" />
+        </Stack.Protected>
+        <Stack.Protected guard={sesion?.rol === 'medico'}>
+          <Stack.Screen name="medico" />
+        </Stack.Protected>
+      </Stack>
+    </>
   );
 }
 
 export default function RootLayout() {
   return (
-    <KeyboardProvider>{/* ← NUEVO: vigila el teclado en toda la app */}
-      <SesionProvider>
-        <Navegacion />
-      </SesionProvider>
+    <KeyboardProvider>
+      <TemaProvider>
+        <SesionProvider>
+          <Navegacion />
+        </SesionProvider>
+      </TemaProvider>
     </KeyboardProvider>
   );
 }

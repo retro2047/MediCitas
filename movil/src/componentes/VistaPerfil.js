@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { Pantalla } from './Pantalla';
 import { Boton } from './Boton';
 import { Campo } from './Campo';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 import { useSesion } from '../contexto/sesion';
 
 function obtenerIniciales(nombre = '') {
@@ -20,7 +20,8 @@ function obtenerIniciales(nombre = '') {
 
 export function VistaPerfil({ rol }) {
   const { perfil, cerrarSesion, pedirConSesion, recargarPerfil } = useSesion();
-
+  const { colores, modo, cambiarModo } = useTema(); const estilos = crearEstilos(colores);
+  
   const [modalCorreo, setModalCorreo] = useState(false);
   const [nuevoCorreo, setNuevoCorreo] = useState('');
   const [guardandoCorreo, setGuardandoCorreo] = useState(false);
@@ -114,7 +115,7 @@ export function VistaPerfil({ rol }) {
 
   return (
     <Pantalla seccion={esMedico ? 'PERFIL MÉDICO' : 'MI PERFIL'}>
-      <View style={estilos.subCabecera}>
+      <View style={[estilos.subCabecera, { backgroundColor: colores.superficie, borderColor: colores.borde }]}>
         <View style={estilos.filaMarca}>
           <View style={estilos.marcaIzq}>
             <View style={estilos.iconoMarca}>
@@ -219,7 +220,40 @@ export function VistaPerfil({ rol }) {
           </Text>
         </View>
       ) : null}
-
+      <View style={[estilos.cajaDato, { marginTop: 14 }]}>
+        <Text style={[estilos.textoDato, estilos.negrita, { marginBottom: 8 }]}>Apariencia</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {[
+            { id: 'claro', label: 'Claro', icono: 'sun' },
+            { id: 'oscuro', label: 'Oscuro', icono: 'moon' },
+            { id: 'sistema', label: 'Automático', icono: 'smartphone' },
+          ].map((op) => {
+            const activo = modo === op.id;
+            return (
+              <Pressable
+                key={op.id}
+                onPress={() => cambiarModo(op.id)}
+                style={{
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  paddingVertical: 10,
+                  borderRadius: 10,
+                  borderWidth: 2,
+                  borderColor: colores.borde,
+                  backgroundColor: activo ? colores.verdeClaro : colores.fondo,
+                }}
+              >
+                <Feather name={op.icono} size={16} color={colores.texto} />
+                <Text style={{ fontWeight: 'bold', fontSize: 13, color: colores.texto }}>{op.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+            
       <Boton titulo="Cerrar Sesión" onPress={cerrarSesion} style={estilos.botonCerrar} />
 
       <Modal visible={modalCorreo} transparent animationType="fade" onRequestClose={() => setModalCorreo(false)}>
@@ -278,9 +312,9 @@ export function VistaPerfil({ rol }) {
   );
             }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
   subCabecera: {
-    backgroundColor: colores.blanco,
+    backgroundColor: colores.superficie,
     borderWidth: 2,
     borderBottomWidth: 4,
     borderColor: colores.borde,
@@ -301,18 +335,18 @@ const estilos = StyleSheet.create({
   infoUsuario: { flex: 1 },
   tituloPerfil: { fontSize: 18, fontWeight: 'bold', color: colores.texto },
   subPerfil: { fontSize: 13, color: colores.textoSuave, marginTop: 2 },
-  cajaEspecialidad: { backgroundColor: colores.blanco, borderWidth: 2, borderBottomWidth: 5, borderColor: colores.borde, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 14, alignItems: 'center', marginBottom: 16 },
+  cajaEspecialidad: { backgroundColor: colores.superficie, borderWidth: 2, borderBottomWidth: 5, borderColor: colores.borde, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 14, alignItems: 'center', marginBottom: 16 },
   textoEspecialidad: { fontSize: 15, fontWeight: 'bold', color: colores.texto, textAlign: 'center' },
   filaAccion: { flexDirection: 'row', alignItems: 'stretch', gap: 10, marginBottom: 14 },
-  cajaDato: { flex: 1.7, backgroundColor: colores.blanco, borderWidth: 2, borderBottomWidth: 5, borderColor: colores.borde, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 14, justifyContent: 'center' },
+  cajaDato: { flex: 1.7, backgroundColor: colores.superficie, borderWidth: 2, borderBottomWidth: 5, borderColor: colores.borde, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 14, justifyContent: 'center' },
   textoDato: { fontSize: 13.5, color: colores.texto },
   negrita: { fontWeight: 'bold' },
   botonLateral: { flex: 1, backgroundColor: colores.verdeClaro, borderWidth: 2, borderBottomWidth: 5, borderColor: colores.borde, borderRadius: 14, paddingHorizontal: 8, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' },
   textoBotonLateral: { fontSize: 12.5, fontWeight: 'bold', color: colores.texto, textAlign: 'center', lineHeight: 16 },
-  cajaNotificaciones: { width: '65%', backgroundColor: colores.blanco, borderWidth: 2, borderBottomWidth: 5, borderColor: colores.borde, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 14, marginBottom: 16 },
+  cajaNotificaciones: { width: '65%', backgroundColor: colores.superficie, borderWidth: 2, borderBottomWidth: 5, borderColor: colores.borde, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 14, marginBottom: 16 },
   botonCerrar: { marginTop: 8 },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 },
-  modalCaja: { backgroundColor: colores.blanco, borderWidth: 2, borderBottomWidth: 5, borderColor: colores.borde, borderRadius: 16, padding: 18 },
+  modalCaja: { backgroundColor: colores.superficie, borderWidth: 2, borderBottomWidth: 5, borderColor: colores.borde, borderRadius: 16, padding: 18 },
   modalTitulo: { fontSize: 18, fontWeight: 'bold', color: colores.texto, marginBottom: 14 },
   modalBotones: { flexDirection: 'row', gap: 10, marginTop: 6 },
   btnFlex: { flex: 1 },

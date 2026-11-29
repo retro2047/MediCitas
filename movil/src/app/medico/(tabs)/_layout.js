@@ -1,19 +1,20 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colores } from '@/constantes/colores';
+import { useTema } from '@/contexto/tema';
 
 // Pestañas de abajo del médico, como en el mockup: Agenda, Pacientes, Expediente, Perfil
 export default function PestanasMedico() {
     const insets = useSafeAreaInsets();
-
+  const { colores } = useTema();
+    
     return (
         <Tabs
             screenOptions={{
                 headerShown: false,
-                tabBarActiveTintColor: colores.verdeOscuro,
+                tabBarActiveTintColor: colores.texto,
                 tabBarInactiveTintColor: colores.textoSuave,
-                tabBarStyle: { height: 70 + insets.bottom, borderTopWidth: 3, borderTopColor: colores.borde },
+                tabBarStyle: { height: 70 + insets.bottom, borderTopWidth: 3, borderTopColor: colores.borde, backgroundColor: colores.superficie },
                 tabBarLabelStyle: { fontSize: 11, fontWeight: 'bold' },
             }}
         >
