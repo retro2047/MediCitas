@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import {useMemo,  useState } from 'react';
 import { Text, StyleSheet } from 'react-native'; // ← CAMBIÓ: ya no se importa ScrollView
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'; // ← NUEVO
 import { router, useLocalSearchParams } from 'expo-router';
@@ -6,13 +6,15 @@ import { useSesion } from '../contexto/sesion';
 import { TarjetaLogo } from '../componentes/TarjetaLogo';
 import { Campo } from '../componentes/Campo';
 import { Boton } from '../componentes/Boton';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 import { formatearDui, formatearFecha, fechaAIso } from '../utilidades/formato';
 
 export default function Registro() {
     const { rol } = useLocalSearchParams();
     const esMedico = rol === 'medico';
     const { registrarse } = useSesion();
+  const { colores } = useTema();
+  const estilos = useMemo(() => crearEstilos(colores), [colores]);
 
     const [usuario, setUsuario] = useState('');
     const [password, setPassword] = useState('');
@@ -128,7 +130,7 @@ export default function Registro() {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     fondo: { backgroundColor: colores.fondo },
     contenedor: { flexGrow: 1, padding: 24, paddingTop: 56, paddingBottom: 40 },
     titulo: { fontSize: 26, fontWeight: 'bold', color: colores.texto, marginTop: 20, marginBottom: 16 },
