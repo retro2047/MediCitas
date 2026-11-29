@@ -1,15 +1,17 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSesion } from '../../../contexto/sesion';
 import { PasoAgendar } from '../../../componentes/PasoAgendar';
 import { Boton } from '../../../componentes/Boton';
-import { colores } from '../../../constantes/colores';
+import { useTema } from '../../../contexto/tema';
 
 // Confirmación antes de cancelar una cita
 export default function CancelarCita() {
     const { citaId, medico, fecha } = useLocalSearchParams();
     const { pedirConSesion } = useSesion();
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
     const [enviando, setEnviando] = useState(false);
     const [error, setError] = useState('');
 
@@ -38,7 +40,7 @@ export default function CancelarCita() {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     texto: { color: colores.textoSuave, fontSize: 14 },
     error: { color: '#B3261E', marginTop: 10 },
     boton: { marginTop: 24 },
