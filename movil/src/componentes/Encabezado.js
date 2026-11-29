@@ -1,12 +1,14 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSesion } from '../contexto/sesion';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 
 // Franja verde oscuro de arriba: sección + nombre + DUI/edad (o carnet/especialidad)
 export function Encabezado({ seccion }) {
     const { sesion, perfil } = useSesion();
     const insets = useSafeAreaInsets();
+  const { colores } = useTema();
+const estilos = crearEstilos(colores);
 
     const detalle = !perfil
         ? ' '
@@ -23,7 +25,7 @@ export function Encabezado({ seccion }) {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     encabezado: { backgroundColor: colores.verdeOscuro, paddingBottom: 14, paddingHorizontal: 20 },
     seccion: { color: colores.blanco, fontSize: 11, fontWeight: 'bold' },
     nombre: { color: colores.blanco, fontSize: 22, fontWeight: 'bold', marginTop: 2 },

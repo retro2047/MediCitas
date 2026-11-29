@@ -1,15 +1,10 @@
+import { useMemo } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Etiqueta } from './Etiqueta';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 import { fechaHoraCorta, horaCorta } from '../utilidades/fechas';
 
-const COLOR_ESTADO = {
-    confirmada: colores.verdeClaro,
-    pendiente: colores.blanco,
-    cancelada: colores.rojoClaro,
-    completada: colores.verdeClaro,
-};
 
 const NOMBRE_ESTADO = {
     confirmada: 'Confirmada',
@@ -20,6 +15,15 @@ const NOMBRE_ESTADO = {
 
 // Tarjeta de una cita. El paciente ve al médico; el médico ve al paciente.
 export function TarjetaCita({ cita, vista = 'paciente', seleccionada = false, onPress }) {
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
+    const COLOR_ESTADO = {
+        confirmada: colores.verdeClaro,
+        pendiente: colores.blanco,
+        cancelada: colores.rojoClaro,
+        completada: colores.verdeClaro,
+    };
+
     const titulo = vista === 'paciente' ? cita.medico : cita.paciente;
 
     // El paciente ve la especialidad; el médico (que siempre es la misma) ve la hora de la consulta
@@ -53,7 +57,7 @@ export function TarjetaCita({ cita, vista = 'paciente', seleccionada = false, on
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     tarjeta: {
         backgroundColor: colores.blanco,
         borderWidth: 2,

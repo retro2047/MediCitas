@@ -1,8 +1,12 @@
+import { useMemo } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 
 // Tarjeta blanca con el logo de la UES y una etiqueta abajo (MediCitas, Paciente o Médico)
 export function TarjetaLogo({ etiqueta }) {
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
+
     return (
         <View style={estilos.tarjeta}>
             <Image source={require('../../assets/images/logo-UesMedic.png')} style={estilos.logo} />
@@ -13,7 +17,7 @@ export function TarjetaLogo({ etiqueta }) {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     tarjeta: {
         backgroundColor: colores.blanco,
         borderWidth: 2,

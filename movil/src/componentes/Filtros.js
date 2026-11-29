@@ -1,5 +1,6 @@
+import { useMemo } from 'react';
 import { View, Pressable, Text, StyleSheet } from 'react-native';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 
 // Los filtros del historial, para no repetirlos en cada pantalla
 export const FILTROS_HISTORIAL = [
@@ -11,6 +12,8 @@ export const FILTROS_HISTORIAL = [
 
 // Fila de "píldoras" donde solo una puede estar activa (Todo, Consultas, Recetas...)
 export function Filtros({ opciones, valor, onCambiar }) {
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
     return (
         <View style={estilos.filtros}>
             {opciones.map((o) => (
@@ -26,7 +29,7 @@ export function Filtros({ opciones, valor, onCambiar }) {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     filtro: {
         borderWidth: 1.5,

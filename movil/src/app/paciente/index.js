@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
@@ -10,7 +11,7 @@ import { TarjetaCita } from '../../componentes/TarjetaCita';
 import { TarjetaRegistro } from '../../componentes/TarjetaRegistro';
 import { TarjetaAviso } from '../../componentes/TarjetaAviso';
 import { Estado } from '../../componentes/Estado';
-import { colores } from '../../constantes/colores';
+import { useTema } from '../../contexto/tema';
 
 const SERVICIOS = [
     { texto: 'Citas', icono: 'calendar', ruta: '/paciente/citas' },
@@ -21,7 +22,8 @@ const SERVICIOS = [
 
 export default function InicioPaciente() {
     const { pedirConSesion } = useSesion();
-
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
     // Las tres secciones se piden a la vez (Promise.all) para que cargue más rápido
     const { datos, cargando, error } = useCarga(async () => {
         const [citas, historial, avisos] = await Promise.all([
@@ -65,7 +67,7 @@ export default function InicioPaciente() {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     servicios: { flexDirection: 'row', justifyContent: 'space-between' },
     servicio: { alignItems: 'center', width: '24%' },
     iconoServicio: {

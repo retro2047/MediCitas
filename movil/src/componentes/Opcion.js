@@ -1,8 +1,11 @@
+import { useMemo } from 'react';
 import { Pressable, Text, StyleSheet } from 'react-native';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 
 // Botón blanco grande de los pasos de agendar (especialidad, médico, horario...)
 export function Opcion({ texto, onPress, seleccionada = false }) {
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
     return (
         <Pressable
             onPress={onPress}
@@ -14,7 +17,7 @@ export function Opcion({ texto, onPress, seleccionada = false }) {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     opcion: {
         backgroundColor: colores.blanco,
         borderWidth: 2,

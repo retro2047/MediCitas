@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState , useMemo} from 'react';
 import { View, Pressable, Text, StyleSheet } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useSesion } from '../../contexto/sesion';
@@ -7,7 +7,7 @@ import { Pantalla } from '../../componentes/Pantalla';
 import { Titulo } from '../../componentes/Titulo';
 import { TarjetaRegistro } from '../../componentes/TarjetaRegistro';
 import { Estado } from '../../componentes/Estado';
-import { colores } from '../../constantes/colores';
+import { useTema } from '../../contexto/tema';
 
 const FILTROS = [
     { valor: '', texto: 'Todo' },
@@ -20,7 +20,8 @@ export default function Historial() {
     const params = useLocalSearchParams();
     const { pedirConSesion } = useSesion();
     const [tipo, setTipo] = useState(params.tipo || '');
-
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
     // Si llegan desde Inicio con ?tipo=receta, se aplica ese filtro
     useEffect(() => {
         if (params.tipo !== undefined) setTipo(params.tipo);
@@ -57,7 +58,7 @@ export default function Historial() {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     filtro: {
         borderWidth: 1.5,

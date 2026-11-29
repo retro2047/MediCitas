@@ -1,11 +1,14 @@
+import { useMemo } from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { PasoAgendar } from '../../../componentes/PasoAgendar';
 import { Boton } from '../../../componentes/Boton';
-import { colores } from '../../../constantes/colores';
+import { useTema } from '../../../contexto/tema';
 
 // Paso 5: mensaje de éxito
 export default function CitaAgendada() {
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
     function volver() {
         router.dismissAll(); // saca de la pila los pasos de agendar
         router.navigate('/paciente');
@@ -21,7 +24,7 @@ export default function CitaAgendada() {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     texto: { color: colores.textoSuave, fontSize: 14 },
     boton: { marginTop: 120 },
 });

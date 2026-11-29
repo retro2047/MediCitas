@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSesion } from '@/contexto/sesion';
@@ -9,11 +9,13 @@ import { Titulo } from '@/componentes/Titulo';
 import { TarjetaRegistro } from '@/componentes/TarjetaRegistro';
 import { Boton } from '@/componentes/Boton';
 import { Estado } from '@/componentes/Estado';
-import { colores } from '@/constantes/colores';
+import { useTema } from '../../../contexto/tema';
 import { abrirEditarNota } from '@/utilidades/navegacion';
 
 // Expediente de UN paciente. El [id] del nombre del archivo es el id del paciente en la ruta.
 export default function ExpedientePaciente() {
+   const { colores } = useTema();
+   const estilos = useMemo(() => crearEstilos(colores), [colores]);
     const { id, nombre, dui } = useLocalSearchParams();
     const { sesion, pedirConSesion } = useSesion();
     const [tipo, setTipo] = useState('');
@@ -56,6 +58,6 @@ export default function ExpedientePaciente() {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     dui: { color: colores.textoSuave, marginTop: -10, marginBottom: 12 },
 });

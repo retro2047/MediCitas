@@ -1,9 +1,13 @@
+import { useMemo } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { Etiqueta } from './Etiqueta';
-import { colores } from '../constantes/colores';
+import { useTema } from '../contexto/tema';
 
 // Aviso de la clínica (ej. Jornada de Vacunación). La imagen es opcional.
 export function TarjetaAviso({ aviso }) {
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
+
     return (
         <View style={estilos.tarjeta}>
             {aviso.imagen_url ? <Image source={{ uri: aviso.imagen_url }} style={estilos.imagen} /> : null}
@@ -14,7 +18,7 @@ export function TarjetaAviso({ aviso }) {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     tarjeta: {
         backgroundColor: colores.blanco,
         borderWidth: 2,

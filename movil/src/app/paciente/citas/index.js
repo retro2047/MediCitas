@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Text, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSesion } from '../../../contexto/sesion';
@@ -8,11 +8,13 @@ import { Titulo } from '../../../componentes/Titulo';
 import { TarjetaCita } from '../../../componentes/TarjetaCita';
 import { Boton } from '../../../componentes/Boton';
 import { Estado } from '../../../componentes/Estado';
-import { colores } from '../../../constantes/colores';
+import { useTema } from '../../../contexto/tema';
 import { fechaHoraLarga } from '../../../utilidades/fechas';
 
 export default function MisCitas() {
     const { pedirConSesion } = useSesion();
+    const { colores } = useTema();
+     const estilos = useMemo(() => crearEstilos(colores), [colores]);
     const [seleccionada, setSeleccionada] = useState(null);
     const [aviso, setAviso] = useState('');
 
@@ -93,7 +95,7 @@ export default function MisCitas() {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     fila: { flexDirection: 'row', gap: 10 },
     mitad: { flex: 1 },
     aviso: { color: colores.textoSuave, textAlign: 'center' },
