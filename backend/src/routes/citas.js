@@ -29,6 +29,27 @@ async function buscarCita(id) {
     return rows[0];
 }
 
+// G
+async function tieneConflictoHorarioPaciente(pacienteId, fechaHora, excluirCitaId = null) {
+  const params = [pacienteId, fechaHora];
+  let filtroExcluir = '';
+  if (excluirCitaId) {
+    params.push(excluirCitaId);
+    filtroExcluir = 'AND c.id <> $3';
+  }
+  const { rows } = await pool.query(
+    `SELECT c.id
+     FROM citas c
+     JOIN horarios h ON h.id = c.horario_id
+     WHERE c.paciente_id = $1
+       AND c.estado IN ('pendiente', 'confirmada')
+       AND h.fecha_hora = $2
+       ${filtroExcluir}
+     LIMIT 1`,
+    params
+  );
+  return rows.length > 0;
+}
 // GET /citas            → todas mis citas
 // GET /citas?proximas=1 → solo las futuras y no canceladas
 router.get('/', async (req, res) => {
@@ -54,7 +75,7 @@ router.post('/', soloRol('paciente'), async (req, res) => {
     }
 
     const { rows: horarios } = await pool.query(
-        'SELECT fecha_hora > now() AS futuro FROM horarios WHERE id = $1',
+        'SELECT fecha_hora, fecha_hora > now() AS futuro FROM horarios WHERE id = $1',
         [horario_id]
     );
     if (horarios.length === 0) {
@@ -64,6 +85,9 @@ router.post('/', soloRol('paciente'), async (req, res) => {
         return res.status(400).json({ error: 'Ese horario ya pasó' });
     }
 
+  if (await tieneConflictoHorarioPaciente(req.usuario.perfilId, horarios[0].fecha_hora)) {
+    return res.status(409).json({ error: 'Ya tienes otra cita agendada en esa misma fecha y hora' });
+  }
     try {
         const { rows } = await pool.query(
             `INSERT INTO citas (id, paciente_id, horario_id, motivo)
@@ -127,7 +151,7 @@ router.patch('/:id/reprogramar', soloRol('paciente'), async (req, res) => {
     }
 
     const { rows: horarios } = await pool.query(
-        'SELECT medico_id, fecha_hora > now() AS futuro FROM horarios WHERE id = $1',
+        'SELECT medico_id, fecha_hora, fecha_hora > now() AS futuro FROM horarios WHERE id = $1',
         [horario_id]
     );
     const nuevo = horarios[0];
@@ -141,6 +165,9 @@ router.patch('/:id/reprogramar', soloRol('paciente'), async (req, res) => {
         return res.status(400).json({ error: 'Ese horario ya pasó' });
     }
 
+  if (await tieneConflictoHorarioPaciente(req.usuario.perfilId, nuevo.fecha_hora, cita.id)) {
+    return res.status(409).json({ error: 'Ya tienes otra cita agendada en esa misma fecha y hora' });
+  }
     try {
         await pool.query(
             `UPDATE citas SET horario_id = $1, estado = 'pendiente' WHERE id = $2`,
