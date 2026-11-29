@@ -168,9 +168,13 @@ router.post('/login', async (req, res) => {
     return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
     }
 
-    const esPaciente = cuenta.rol === 'paciente';
-    const perfilId = esPaciente ? cuenta.paciente_id : cuenta.medico_id;
-    const nombre = esPaciente ? cuenta.nombre_paciente : cuenta.nombre_medico;
+    // El admin no tiene perfil de paciente ni de médico: perfilId queda en null
+    const perfiles = {
+        paciente: { perfilId: cuenta.paciente_id, nombre: cuenta.nombre_paciente },
+        medico: { perfilId: cuenta.medico_id, nombre: cuenta.nombre_medico },
+        admin: { perfilId: null, nombre: 'Administrador' },
+    };
+    const { perfilId, nombre } = perfiles[cuenta.rol];
 
     const token = jwt.sign(
     { sub: cuenta.id, rol: cuenta.rol, perfilId },
@@ -183,6 +187,14 @@ router.post('/login', async (req, res) => {
 
 router.get('/perfil', verificarToken, async (req, res) => {
     const { sub, rol } = req.usuario;
+
+    if (rol === 'admin') {
+        const { rows } = await pool.query('SELECT usuario, correo FROM usuarios WHERE id = $1', [sub]);
+        if (rows.length === 0) {
+            return res.status(404).json({ error: 'Perfil no encontrado' });
+        }
+        return res.json({ rol, nombre: 'Administrador', ...rows[0] });
+    }
 
     const consulta = rol === 'paciente'
     ? `SELECT p.nombre, p.dui, p.telefono, u.correo, u.notificaciones,

@@ -12,7 +12,9 @@ export function Encabezado({ seccion }) {
         ? ' '
         : sesion.rol === 'paciente'
             ? `DUI: ${perfil.dui} · ${perfil.edad} años`
-            : `Carnet: ${perfil.carnet} · ${perfil.edad} años`;
+            : sesion.rol === 'medico'
+                ? `Carnet: ${perfil.carnet} · ${perfil.edad} años`
+                : `Usuario: ${perfil.usuario} · Acceso total`;
 
     return (
         <View style={[estilos.encabezado, { paddingTop: insets.top + 12 }]}>

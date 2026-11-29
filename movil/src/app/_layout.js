@@ -24,6 +24,9 @@ function Navegacion() {
         <Stack.Protected guard={sesion?.rol === 'medico'}>
           <Stack.Screen name="medico" />
         </Stack.Protected>
+        <Stack.Protected guard={sesion?.rol === 'admin'}>
+          <Stack.Screen name="admin" />
+        </Stack.Protected>
       </Stack>
     </>
   );

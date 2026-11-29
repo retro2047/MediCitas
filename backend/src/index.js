@@ -1,4 +1,5 @@
 require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
@@ -6,10 +7,16 @@ const authRoutes = require('./routes/auth');
 const medicosRoutes = require('./routes/medicos');
 const citasRoutes = require('./routes/citas');
 const historialRoutes = require('./routes/historial');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
+// Caddy está delante: así Express sabe que la petición original llegó por HTTPS
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json());
+
+// Archivos públicos (imágenes de los avisos): /imagenes/avisos/vacunacion.jpg
+app.use('/imagenes', express.static(path.join(__dirname, '..', 'public')));
 
 app.get('/salud', async (req, res) => {
     const { rows } = await pool.query('SELECT now() AS hora');
@@ -35,6 +42,7 @@ app.use('/auth', authRoutes);
 app.use('/medicos', medicosRoutes);
 app.use('/citas', citasRoutes);
 app.use('/historial', historialRoutes);
+app.use('/admin', adminRoutes);
 
 // Manejador de errores: atrapa cualquier error que no se manejó en las rutas
 app.use((err, req, res, next) => {
@@ -46,6 +54,9 @@ app.use((err, req, res, next) => {
     }
     if (err.code === '23503') {
         return res.status(400).json({ error: 'Hace referencia a un registro que no existe' });
+    }
+    if (err.code === '22007' || err.code === '22008') {
+        return res.status(400).json({ error: 'La fecha no es válida' });
     }
     console.error(err);
     res.status(500).json({ error: 'Error interno del servidor' });

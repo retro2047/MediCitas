@@ -15,7 +15,8 @@ CREATE TABLE usuarios (
     usuario        VARCHAR(50)  NOT NULL UNIQUE,
     correo         VARCHAR(120) UNIQUE,
     password_hash  TEXT         NOT NULL,
-    rol            VARCHAR(10)  NOT NULL CHECK (rol IN ('paciente', 'medico', 'admin')),    notificaciones BOOLEAN      NOT NULL DEFAULT TRUE,
+    rol            VARCHAR(10)  NOT NULL CHECK (rol IN ('paciente', 'medico', 'admin')),
+    notificaciones BOOLEAN      NOT NULL DEFAULT TRUE,
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at     TIMESTAMPTZ  NOT NULL DEFAULT now()
 );

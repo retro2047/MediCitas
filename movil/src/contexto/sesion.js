@@ -94,7 +94,8 @@ export function SesionProvider({ children }) {
 
   async function iniciarSesion(usuario, password, rolEsperado) {
     const datos = await pedir('POST', '/auth/login', { body: { usuario, password } });
-    if (rolEsperado && datos.rol !== rolEsperado) {
+    // La cuenta de administrador puede entrar desde la pantalla de médico o de paciente
+    if (rolEsperado && datos.rol !== rolEsperado && datos.rol !== 'admin') {
       throw new Error(`Esta cuenta pertenece a un ${datos.rol}, no a un ${rolEsperado}.`);
     }
     await guardar(CLAVE, JSON.stringify(datos));
