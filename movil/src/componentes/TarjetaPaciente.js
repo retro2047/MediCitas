@@ -1,8 +1,10 @@
+import { useMemo } from 'react';
 import { Pressable, Text, StyleSheet } from 'react-native';
-import { colores } from '../constantes/colores';
-
+import { useTema } from '../contexto/tema';
 // Un paciente en la lista del médico, como en el mockup: "Carlos Contreras — DUI: 04567890-1"
 export function TarjetaPaciente({ paciente, onPress }) {
+    const { colores } = useTema();
+    const estilos = useMemo(() => crearEstilos(colores), [colores]);
     return (
         <Pressable onPress={onPress} style={estilos.tarjeta}>
             <Text style={estilos.texto}>
@@ -12,7 +14,7 @@ export function TarjetaPaciente({ paciente, onPress }) {
     );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores) => StyleSheet.create({
     tarjeta: {
         backgroundColor: colores.blanco,
         borderWidth: 2,
