@@ -1,20 +1,20 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colores } from '../../constantes/colores';
+import { useTema } from '../../contexto/tema';
 
 // Pestañas de abajo del paciente: Inicio, Citas, Historial, Perfil
 export default function PacienteLayout() {
     const insets = useSafeAreaInsets();
-
+  const { colores } = useTema();
     return (
         <Tabs
             screenOptions={{
                 headerShown: false,
-                tabBarActiveTintColor: colores.verdeOscuro,
+                        tabBarActiveTintColor: colores.texto,
                 tabBarInactiveTintColor: colores.textoSuave,
                 // insets.bottom es el espacio de la barra de gestos del teléfono, para no quedar debajo de ella
-                tabBarStyle: { height: 70 + insets.bottom, borderTopWidth: 3, borderTopColor: colores.borde },
+                tabBarStyle: { height: 70 + insets.bottom,backgroundColor: colores.superficie,  borderTopWidth: 3, borderTopColor: colores.borde },
                 tabBarLabelStyle: { fontSize: 11, fontWeight: 'bold' },
             }}
         >
