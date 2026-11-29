@@ -27,7 +27,7 @@ export default function InicioPaciente() {
         const [citas, historial, avisos] = await Promise.all([
             pedirConSesion('GET', '/citas?proximas=1'),
             pedirConSesion('GET', '/historial'),
-            pedir('GET', '/avisos'),
+            pedir('GET', '/avisos').catch(() => []),
         ]);
         return { citas, historial, avisos };
     });
