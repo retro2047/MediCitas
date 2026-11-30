@@ -38,6 +38,12 @@
       ],
       "expo-secure-store",
       "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MediCitas necesita acceder a tus fotos para elegir tu foto de perfil."
+        }
+      ],
       "expo-web-browser"
     ],
     "experiments": {

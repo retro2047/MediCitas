@@ -3,8 +3,10 @@ import { Feather } from '@expo/vector-icons';
 import { Encabezado } from './Encabezado';
 import { useTema } from '../contexto/tema';
 import { useSesion } from '../contexto/sesion';
+import { TarjetaIdentidad } from './TarjetaIdentidad';
 
-export function Pantalla({ seccion, children, pie }) {
+// identidad={false} oculta la franja con la foto (el Perfil ya tiene la suya)
+export function Pantalla({ seccion, children, pie, identidad = true }) {
   const sesionCtx = useSesion();
   const enLinea = sesionCtx?.enLinea ?? true;
   const pendientesSync = sesionCtx?.pendientesSync ?? 0;
@@ -27,7 +29,10 @@ export function Pantalla({ seccion, children, pie }) {
           </Text>
         </Pressable>
       )}
-      <ScrollView contentContainerStyle={estilos.contenido}>{children}</ScrollView>
+      <ScrollView contentContainerStyle={estilos.contenido}>
+        {identidad ? <TarjetaIdentidad /> : null}
+        {children}
+      </ScrollView>
       {pie ? <View style={estilos.pie}>{pie}</View> : null}
     </View>
   );

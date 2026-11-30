@@ -13,7 +13,8 @@ const app = express();
 // Caddy está delante: así Express sabe que la petición original llegó por HTTPS
 app.set('trust proxy', 1);
 app.use(cors());
-app.use(express.json());
+// Límite de 6 MB: la foto de perfil viaja dentro del JSON (en base64)
+app.use(express.json({ limit: '6mb' }));
 
 // Archivos públicos (imágenes de los avisos): /imagenes/avisos/vacunacion.jpg
 app.use('/imagenes', express.static(path.join(__dirname, '..', 'public')));
@@ -48,6 +49,9 @@ app.use('/admin', adminRoutes);
 app.use((err, req, res, next) => {
     if (err.code === '22P02') {
         return res.status(400).json({ error: 'Identificador con formato inválido' });
+    }
+    if (err.type === 'entity.too.large') {
+        return res.status(413).json({ error: 'La imagen es demasiado grande (máximo 4 MB)' });
     }
     if (err.type === 'entity.parse.failed') {
         return res.status(400).json({ error: 'El cuerpo de la petición no es JSON válido' });

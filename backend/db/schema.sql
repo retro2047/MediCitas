@@ -17,6 +17,7 @@ CREATE TABLE usuarios (
     password_hash  TEXT         NOT NULL,
     rol            VARCHAR(10)  NOT NULL CHECK (rol IN ('paciente', 'medico', 'admin')),
     notificaciones BOOLEAN      NOT NULL DEFAULT TRUE,
+    foto_url       TEXT,
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at     TIMESTAMPTZ  NOT NULL DEFAULT now()
 );

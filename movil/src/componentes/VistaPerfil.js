@@ -1,22 +1,13 @@
 import { useState } from 'react';
 import { View, Text, Modal, Pressable, Alert, StyleSheet, Image } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+import { Avatar } from './Avatar';
 import { Pantalla } from './Pantalla';
 import { Boton } from './Boton';
 import { Campo } from './Campo';
 import { useTema } from '../contexto/tema';
 import { useSesion } from '../contexto/sesion';
-
-function obtenerIniciales(nombre = '') {
-  return (
-    nombre
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase() || '')
-      .join('') || 'MC'
-  );
-}
 
 export function VistaPerfil({ rol }) {
   const { perfil, cerrarSesion, pedirConSesion, recargarPerfil } = useSesion();
@@ -36,7 +27,53 @@ export function VistaPerfil({ rol }) {
   const [passwordConfirmar, setPasswordConfirmar] = useState('');
   const [guardandoPassword, setGuardandoPassword] = useState(false);
 
+  const [subiendoFoto, setSubiendoFoto] = useState(false);
+
   const esMedico = rol === 'medico';
+
+  // Elegir una foto de la galería, recortarla cuadrada y subirla a la API
+  async function handleCambiarFoto() {
+    const resultado = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.4, // comprimida: suficiente para un avatar y sube rápido
+      base64: true,
+    });
+    const foto = resultado.canceled ? null : resultado.assets?.[0];
+    if (!foto?.base64) return;
+
+    setSubiendoFoto(true);
+    try {
+      await pedirConSesion('PUT', '/auth/foto', { imagen: foto.base64 });
+      await recargarPerfil();
+    } catch (err) {
+      Alert.alert('No se pudo cambiar la foto', err.message);
+    } finally {
+      setSubiendoFoto(false);
+    }
+  }
+
+  function handleQuitarFoto() {
+    Alert.alert('Quitar foto', '¿Quitar tu foto de perfil? Se mostrarán tus iniciales.', [
+      { text: 'No', style: 'cancel' },
+      {
+        text: 'Sí, quitar',
+        style: 'destructive',
+        onPress: async () => {
+          setSubiendoFoto(true);
+          try {
+            await pedirConSesion('DELETE', '/auth/foto');
+            await recargarPerfil();
+          } catch (err) {
+            Alert.alert('No se pudo quitar la foto', err.message);
+          } finally {
+            setSubiendoFoto(false);
+          }
+        },
+      },
+    ]);
+  }
 
   async function handleGuardarCorreo() {
     const limpio = nuevoCorreo.trim();
@@ -114,7 +151,7 @@ export function VistaPerfil({ rol }) {
     : `DUI: ${perfil?.dui || '-'}${perfil?.edad ? ` • ${perfil.edad} años` : ''}`;
 
   return (
-    <Pantalla seccion={esMedico ? 'PERFIL MÉDICO' : 'MI PERFIL'}>
+    <Pantalla seccion={esMedico ? 'PERFIL MÉDICO' : 'MI PERFIL'} identidad={false}>
       <View style={[estilos.subCabecera, { backgroundColor: colores.superficie, borderColor: colores.borde }]}>
         <View style={estilos.filaMarca}>
           <View style={estilos.marcaIzq}>
@@ -142,15 +179,37 @@ export function VistaPerfil({ rol }) {
         </View>
 
         <View style={estilos.filaUsuario}>
-          <View style={estilos.avatar}>
-            <Text style={estilos.iniciales}>{obtenerIniciales(perfil?.nombre)}</Text>
-          </View>
+          <Pressable onPress={handleCambiarFoto} disabled={subiendoFoto}>
+            <Avatar tamano={64} />
+            <View style={estilos.insigniaCamara}>
+              <Feather name="camera" size={12} color={colores.texto} />
+            </View>
+          </Pressable>
           <View style={estilos.infoUsuario}>
             <Text style={estilos.tituloPerfil}>
               {esMedico ? 'Perfil Médico' : 'Expediente clínico'}
             </Text>
             <Text style={estilos.subPerfil}>{subtituloIdentidad}</Text>
           </View>
+        </View>
+
+        <View style={estilos.filaFoto}>
+          <Pressable onPress={handleCambiarFoto} disabled={subiendoFoto} style={estilos.botonFoto}>
+            <Feather name="camera" size={14} color={colores.texto} />
+            <Text style={estilos.textoBotonFoto}>
+              {subiendoFoto ? 'Guardando...' : perfil?.foto_url ? 'Cambiar foto' : 'Agregar foto'}
+            </Text>
+          </Pressable>
+          {perfil?.foto_url ? (
+            <Pressable
+              onPress={handleQuitarFoto}
+              disabled={subiendoFoto}
+              style={[estilos.botonFoto, { backgroundColor: colores.rojoClaro }]}
+            >
+              <Feather name="trash-2" size={14} color={colores.texto} />
+              <Text style={estilos.textoBotonFoto}>Quitar foto</Text>
+            </Pressable>
+          ) : null}
         </View>
       </View>
 
@@ -330,8 +389,10 @@ const crearEstilos = (colores) => StyleSheet.create({
   marcaSub: { fontSize: 11, color: colores.textoSuave },
   campana: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: colores.borde, backgroundColor: colores.fondo, alignItems: 'center', justifyContent: 'center' },
   filaUsuario: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: colores.verdeClaro, borderWidth: 2, borderColor: colores.borde, alignItems: 'center', justifyContent: 'center' },
-  iniciales: { fontSize: 20, fontWeight: 'bold', color: colores.texto },
+  insigniaCamara: { position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: colores.verdeClaro, borderWidth: 2, borderColor: colores.borde, alignItems: 'center', justifyContent: 'center' },
+  filaFoto: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  botonFoto: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colores.verdeClaro, borderWidth: 2, borderBottomWidth: 4, borderColor: colores.borde, borderRadius: 10, paddingVertical: 6, paddingHorizontal: 12 },
+  textoBotonFoto: { fontSize: 12.5, fontWeight: 'bold', color: colores.texto },
   infoUsuario: { flex: 1 },
   tituloPerfil: { fontSize: 18, fontWeight: 'bold', color: colores.texto },
   subPerfil: { fontSize: 13, color: colores.textoSuave, marginTop: 2 },
