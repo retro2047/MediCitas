@@ -18,7 +18,7 @@ export default function Pacientes() {
     // El filtro se hace en el teléfono: la lista ya está descargada
     const texto = busqueda.trim().toLowerCase();
     const filtrados = datos?.filter(
-        (p) => p.nombre.toLowerCase().includes(texto) || p.dui.includes(texto)
+        (p) => (p.nombre ?? '').toLowerCase().includes(texto) || (p.dui ?? '').includes(texto)
     );
 
     return (

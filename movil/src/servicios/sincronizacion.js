@@ -2,6 +2,7 @@ import { pedir } from './api';
 import { CitaDAO } from '../bd/dao/CitaDAO';
 import { RegistroDAO } from '../bd/dao/RegistroDAO';
 import { AvisoDAO } from '../bd/dao/AvisoDAO';
+import { PacienteDAO } from '../bd/dao/PacienteDAO';
 import { ColaSyncDAO } from '../bd/dao/ColaSyncDAO';
 
 const esErrorDeRed = (err) => !err?.status;
@@ -10,6 +11,8 @@ const generarIdLocal = () => 'local-' + Date.now() + '-' + Math.random().toStrin
 async function leerCachePorRuta(ruta) {
   if (ruta.startsWith('/citas?proximas=1')) return CitaDAO.obtenerProximas();
   if (ruta.startsWith('/citas')) return CitaDAO.obtenerTodas();
+  // Lista de pacientes del médico (va antes que '/historial', que es la lista de notas)
+  if (ruta === '/historial/pacientes') return PacienteDAO.obtenerTodos();
   if (ruta.startsWith('/historial/pacientes/')) {
     return RegistroDAO.obtenerPorPaciente(ruta.replace('/historial/pacientes/', '').split('?')[0]);
   }
@@ -24,6 +27,7 @@ async function leerCachePorRuta(ruta) {
 async function guardarCachePorRuta(ruta, datos) {
   if (!Array.isArray(datos)) return;
   if (ruta.startsWith('/citas')) await CitaDAO.guardarLista(datos);
+  else if (ruta === '/historial/pacientes') await PacienteDAO.guardarLista(datos);
   else if (ruta.startsWith('/historial/pacientes/')) {
     for (const r of datos) await RegistroDAO.guardarUno(r, 1);
   } else if (ruta.startsWith('/historial') && !ruta.includes('tipo=')) {

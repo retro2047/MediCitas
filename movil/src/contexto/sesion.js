@@ -6,6 +6,7 @@ import { pedirConOffline, sincronizarCola } from '../servicios/sincronizacion';
 import { ColaSyncDAO } from '../bd/dao/ColaSyncDAO';
 import { CitaDAO } from '../bd/dao/CitaDAO';
 import { RegistroDAO } from '../bd/dao/RegistroDAO';
+import { PacienteDAO } from '../bd/dao/PacienteDAO';
 
 const CLAVE = 'sesion';
 const CLAVE_PERFIL = 'perfil_cache';
@@ -114,6 +115,7 @@ export function SesionProvider({ children }) {
     await borrar(CLAVE_PERFIL).catch(() => {});
     await CitaDAO.limpiar().catch(() => {});
     await RegistroDAO.limpiar().catch(() => {});
+    await PacienteDAO.limpiar().catch(() => {});
     await ColaSyncDAO.limpiar().catch(() => {});
     setSesion(null);
     setPerfil(null);

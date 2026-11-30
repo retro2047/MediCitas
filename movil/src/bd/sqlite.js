@@ -52,6 +52,12 @@ export async function obtenerBD() {
           vigente_hasta TEXT,
           updated_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS pacientes_local (
+          id TEXT PRIMARY KEY NOT NULL,
+          nombre TEXT NOT NULL,
+          dui TEXT,
+          updated_at TEXT NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS cola_sync (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           metodo TEXT NOT NULL,
