@@ -2,8 +2,6 @@ node_modules/
 .env
 
 # Archivos locales que no son parte del proyecto
-Claude outputs/
-.claude/
 *.diff
 dev-resumen.txt
 entrega/
