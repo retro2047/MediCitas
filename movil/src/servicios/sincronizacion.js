@@ -40,7 +40,7 @@ async function guardarCachePorRuta(ruta, datos) {
   if (ruta.startsWith('/citas')) await CitaDAO.guardarLista(datos);
   else if (ruta === '/historial/pacientes') await PacienteDAO.guardarLista(datos);
   else if (ruta.startsWith('/historial/pacientes/')) {
-    for (const r of datos) await RegistroDAO.guardarUno(r, 1);
+    await RegistroDAO.reemplazarPorPaciente(ruta.replace('/historial/pacientes/', '').split('?')[0], datos);
   } else if (ruta.startsWith('/historial') && !ruta.includes('tipo=')) {
     await RegistroDAO.guardarLista(datos);
   } else if (ruta.startsWith('/avisos')) {
@@ -73,6 +73,11 @@ async function aplicarMutacionLocal(metodo, ruta, body) {
     await RegistroDAO.guardarUno(notaLocal, 0);
     return notaLocal;
   }
+  const mEliminar = ruta.match(/^\/historial\/([^/]+)$/);
+  if (metodo === 'DELETE' && mEliminar) {
+    await RegistroDAO.eliminar(mEliminar[1]);
+    return { id: mEliminar[1], eliminada: true, offline: true };
+  }
   const mEditar = ruta.match(/^\/historial\/([^/]+)$/);
   if (metodo === 'PATCH' && mEditar) {
     const notaEditada = {
@@ -94,6 +99,9 @@ export async function pedirConOffline(metodo, ruta, { token, body, onCambioEstad
     const datos = await pedir(metodo, ruta, { token, body });
     onCambioEstadoRed?.(true);
     if (metodo === 'GET') await guardarCachePorRuta(ruta, datos).catch(() => {});
+    // Nota eliminada con conexión: también se quita de la copia del teléfono
+    const mBorrada = metodo === 'DELETE' && ruta.match(/^\/historial\/([^/]+)$/);
+    if (mBorrada) await RegistroDAO.eliminar(mBorrada[1]).catch(() => {});
     return datos;
   } catch (err) {
     if (!esErrorDeRed(err)) throw err;

@@ -119,4 +119,21 @@ router.patch('/:id', soloRol('medico'), async (req, res) => {
     res.json(editado[0]);
 });
 
+// DELETE /historial/:id  → el médico elimina una nota que él escribió
+router.delete('/:id', soloRol('medico'), async (req, res) => {
+    const { rowCount } = await pool.query(
+        'DELETE FROM registros_medicos WHERE id = $1 AND medico_id = $2',
+        [req.params.id, req.usuario.perfilId]
+    );
+    if (rowCount === 0) {
+        // Si la nota ya no existe (la cola sin conexión reenvió el borrado), no es un error
+        const { rows } = await pool.query('SELECT 1 FROM registros_medicos WHERE id = $1', [req.params.id]);
+        if (rows.length > 0) {
+            return res.status(404).json({ error: 'Nota no encontrada' });
+        }
+        return res.json({ mensaje: 'La nota ya había sido eliminada' });
+    }
+    res.json({ mensaje: 'Nota eliminada' });
+});
+
 module.exports = router;

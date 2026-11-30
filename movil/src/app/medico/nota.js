@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, Alert, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -63,6 +63,28 @@ export default function Nota() {
         }
     }
 
+    function eliminar() {
+        Alert.alert('Eliminar nota', `¿Eliminar "${titulo || 'esta nota'}" del expediente? No se puede deshacer.`, [
+            { text: 'No', style: 'cancel' },
+            {
+                text: 'Sí, eliminar',
+                style: 'destructive',
+                onPress: async () => {
+                    setEnviando(true);
+                    try {
+                        // Sin conexión, el borrado queda en la cola y se envía al volver la red
+                        await pedirConSesion('DELETE', `/historial/${notaId}`);
+                        router.back();
+                    } catch (e) {
+                        setError(e.message);
+                    } finally {
+                        setEnviando(false);
+                    }
+                },
+            },
+        ]);
+    }
+
     return (
         <KeyboardAwareScrollView
             style={estilos.fondo}
@@ -110,6 +132,9 @@ export default function Nota() {
 
             {error ? <Text style={estilos.error}>{error}</Text> : null}
             <Boton titulo="Guardar nota" onPress={guardar} cargando={enviando} style={estilos.boton} />
+            {editando ? (
+                <Boton titulo="Eliminar nota" peligro onPress={eliminar} style={estilos.volver} />
+            ) : null}
             <Boton titulo="Cancelar" pequeno onPress={() => router.back()} style={estilos.volver} />
         </KeyboardAwareScrollView>
     );

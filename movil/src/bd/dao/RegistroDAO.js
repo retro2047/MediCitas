@@ -52,6 +52,24 @@ export const RegistroDAO = {
     const db = await obtenerBD();
     return db.getAllAsync('SELECT * FROM registros_local WHERE paciente_id = ? ORDER BY fecha DESC, updated_at DESC', [String(pacienteId)]);
   },
+  // El expediente de un paciente, tal como viene del servidor. Primero se quitan las notas ya
+  // sincronizadas de ese paciente, para que una nota eliminada no siga apareciendo sin conexión.
+  async reemplazarPorPaciente(pacienteId, registros = []) {
+    if (Platform.OS === 'web') {
+      const resto = leerWeb().filter((r) => String(r.paciente_id) !== String(pacienteId) || r.sincronizado === 0);
+      return guardarWeb([...registros, ...resto]);
+    }
+    const db = await obtenerBD();
+    await db.withTransactionAsync(async () => {
+      await db.runAsync('DELETE FROM registros_local WHERE paciente_id = ? AND sincronizado = 1', [String(pacienteId)]);
+      for (const r of registros) await this.guardarUno(r, 1);
+    });
+  },
+  async eliminar(id) {
+    if (Platform.OS === 'web') return guardarWeb(leerWeb().filter((r) => String(r.id) !== String(id)));
+    const db = await obtenerBD();
+    await db.runAsync('DELETE FROM registros_local WHERE id = ?', [String(id)]);
+  },
   async limpiar() {
     if (Platform.OS === 'web') return guardarWeb([]);
     const db = await obtenerBD();
