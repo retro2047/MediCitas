@@ -8,6 +8,17 @@ import { ColaSyncDAO } from '../bd/dao/ColaSyncDAO';
 const esErrorDeRed = (err) => !err?.status;
 const generarIdLocal = () => 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
 
+// UUID v4 generado en el teléfono. Una nota creada sin conexión usa este id en SQLite Y en la cola,
+// así la API la guarda con el MISMO id: al sincronizar no queda una copia local y otra del servidor.
+const generarUUID = () =>
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+
+// Evita que dos sincronizaciones corran a la vez (al volver la red se disparan varias)
+let sincronizacionEnCurso = null;
+
 async function leerCachePorRuta(ruta) {
   if (ruta.startsWith('/citas?proximas=1')) return CitaDAO.obtenerProximas();
   if (ruta.startsWith('/citas')) return CitaDAO.obtenerTodas();
@@ -50,7 +61,7 @@ async function aplicarMutacionLocal(metodo, ruta, body) {
   }
   if (metodo === 'POST' && ruta === '/historial') {
     const notaLocal = {
-      id: generarIdLocal(),
+      id: body?.id || generarIdLocal(),
       paciente_id: body?.paciente_id ?? null,
       tipo: body?.tipo || 'consulta',
       titulo: body?.titulo || '',
@@ -93,6 +104,8 @@ export async function pedirConOffline(metodo, ruta, { token, body, onCambioEstad
       throw err;
     }
     if (ruta.startsWith('/citas') || ruta.startsWith('/historial')) {
+      // La nota nueva lleva su id desde el teléfono (ver generarUUID)
+      if (metodo === 'POST' && ruta === '/historial' && !body?.id) body = { ...body, id: generarUUID() };
       await ColaSyncDAO.encolar(metodo, ruta, body);
       return aplicarMutacionLocal(metodo, ruta, body);
     }
@@ -100,8 +113,18 @@ export async function pedirConOffline(metodo, ruta, { token, body, onCambioEstad
   }
 }
 
-export async function sincronizarCola(token) {
-  if (!token) return { enviados: 0, fallidos: 0, pendientes: 0 };
+export function sincronizarCola(token) {
+  if (!token) return Promise.resolve({ enviados: 0, fallidos: 0, pendientes: 0 });
+  // Si ya hay una sincronización en marcha, se espera esa misma en lugar de enviar todo dos veces
+  if (!sincronizacionEnCurso) {
+    sincronizacionEnCurso = enviarCola(token).finally(() => {
+      sincronizacionEnCurso = null;
+    });
+  }
+  return sincronizacionEnCurso;
+}
+
+async function enviarCola(token) {
   const pendientes = await ColaSyncDAO.obtenerPendientes();
   let enviados = 0;
   let fallidos = 0;

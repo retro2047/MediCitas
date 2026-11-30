@@ -88,12 +88,15 @@ router.post('/', soloRol('medico'), async (req, res) => {
         `INSERT INTO registros_medicos
        (id, paciente_id, medico_id, cita_id, tipo, titulo, descripcion, resultado, fecha)
      VALUES (COALESCE($1, gen_random_uuid()), $2, $3, $4, $5, $6, $7, $8, COALESCE($9, CURRENT_DATE))
+     ON CONFLICT (id) DO NOTHING
      RETURNING id`,
         [id || null, paciente_id, req.usuario.perfilId, cita_id || null, tipo, titulo,
         descripcion || null, resultado || null, fecha || null]
     );
-    const { rows: creado } = await pool.query(`${SELECT_REGISTRO} WHERE r.id = $1`, [rows[0].id]);
-    res.status(201).json(creado[0]);
+    // Si la nota ya existía (la cola la reenvió), no se duplica: se devuelve la que ya está guardada
+    const notaId = rows[0]?.id ?? id;
+    const { rows: creado } = await pool.query(`${SELECT_REGISTRO} WHERE r.id = $1`, [notaId]);
+    res.status(rows.length ? 201 : 200).json(creado[0]);
 });
 
 // PATCH /historial/:id  → el médico edita una nota que él escribió ("Editar Nota")
