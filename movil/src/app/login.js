@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Text, StyleSheet } from 'react-native'; // ← CAMBIÓ: ya no se importa ScrollView
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'; // ← NUEVO
+import { Text, StyleSheet } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSesion } from '../contexto/sesion';
 import { TarjetaLogo } from '../componentes/TarjetaLogo';
@@ -35,11 +35,11 @@ export default function Login() {
     }
 
     return (
-        <KeyboardAwareScrollView // ← CAMBIÓ: antes era ScrollView
+        <KeyboardAwareScrollView
             style={estilos.fondo}
             contentContainerStyle={estilos.contenedor}
-            bottomOffset={24} // ← NUEVO: espacio entre el campo y el teclado
-            keyboardShouldPersistTaps="handled" // ← NUEVO: permite tocar el botón con el teclado abierto
+            bottomOffset={24}
+            keyboardShouldPersistTaps="handled"
         >
             <TarjetaLogo etiqueta={rol === 'medico' ? 'Médico' : 'Paciente'} />
 
@@ -56,7 +56,7 @@ export default function Login() {
                 etiqueta="Contraseña:"
                 value={password}
                 onChangeText={setPassword}
-                contrasena // ← CAMBIÓ: antes era secureTextEntry
+                contrasena
             />
 
             {error ? <Text style={estilos.error}>{error}</Text> : null}

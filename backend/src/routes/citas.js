@@ -29,7 +29,7 @@ async function buscarCita(id) {
     return rows[0];
 }
 
-// G
+// ¿El paciente ya tiene otra cita activa a esa misma hora?
 async function tieneConflictoHorarioPaciente(pacienteId, fechaHora, excluirCitaId = null) {
   const params = [pacienteId, fechaHora];
   let filtroExcluir = '';

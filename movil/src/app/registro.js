@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Text, StyleSheet } from 'react-native'; // ← CAMBIÓ: ya no se importa ScrollView
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'; // ← NUEVO
+import { Text, StyleSheet } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSesion } from '../contexto/sesion';
 import { TarjetaLogo } from '../componentes/TarjetaLogo';
@@ -60,10 +60,10 @@ export default function Registro() {
     }
 
     return (
-        <KeyboardAwareScrollView // ← CAMBIÓ: antes era ScrollView
+        <KeyboardAwareScrollView
             style={estilos.fondo}
             contentContainerStyle={estilos.contenedor}
-            bottomOffset={24} // ← NUEVO
+            bottomOffset={24}
             keyboardShouldPersistTaps="handled"
         >
             <TarjetaLogo etiqueta={esMedico ? 'Médico' : 'Paciente'} />
@@ -111,7 +111,7 @@ export default function Registro() {
                 placeholder="Mínimo 8 caracteres"
                 value={password}
                 onChangeText={setPassword}
-                contrasena // ← CAMBIÓ: antes era secureTextEntry
+                contrasena
             />
 
             {error ? <Text style={estilos.error}>{error}</Text> : null}
