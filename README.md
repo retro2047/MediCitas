@@ -6,16 +6,6 @@ Aplicación móvil para gestionar citas médicas y expedientes clínicos, con **
 
 Proyecto de la asignatura **Desarrollo de Aplicaciones Móviles II (DAM-235)** — Universidad de El Salvador, Facultad Multidisciplinaria de Occidente.
 
-## Capturas
-
-| Inicio de sesión | Citas del paciente | Agenda del médico |
-|---|---|---|
-| ![Login](docs/capturas/login.png) | ![Citas](docs/capturas/citas.png) | ![Agenda](docs/capturas/agenda.png) |
-
-| Expediente | Panel de administrador | Modo oscuro |
-|---|---|---|
-| ![Expediente](docs/capturas/expediente.png) | ![Admin](docs/capturas/admin.png) | ![Modo oscuro](docs/capturas/oscuro.png) |
-
 ## Funcionalidades
 
 - **Paciente:** registro e inicio de sesión, agendar, reprogramar y cancelar citas, historial médico (consultas, recetas y resultados), avisos de la clínica y perfil.
